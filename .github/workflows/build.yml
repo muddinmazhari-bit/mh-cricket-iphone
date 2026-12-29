@@ -8,23 +8,30 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-15-intel, macos-26-intel, macos-26, macos-15]
+        os: [macos-26-intel, macos-15-intel]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
-      - run: brew install xcodegen
-      - run: xcodegen generate
+      - uses: actions/checkout@v5
+      - name: Project
+        run: |
+          curl -sSfL -o /tmp/x.zip https://github.com/yonaskolb/XcodeGen/releases/download/2.44.1/xcodegen.zip
+          unzip -q /tmp/x.zip -d /tmp/x
+          /tmp/x/xcodegen/bin/xcodegen generate
+          xcodebuild -version
       - name: Build
         run: |
-          set -o pipefail
-          xcodebuild -project MHCricket.xcodeproj -scheme MHCricket -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath out CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build | tee build.log | grep -E "error:|warning: unre|BUILD" || (grep -E "error:" build.log; exit 1)
+          xcodebuild -project MHCricket.xcodeproj -scheme MHCricket -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath out CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build > build.log 2>&1 && exit 0
+          grep -E "error:" build.log | sort -u | head -9 | while IFS= read -r l; do echo "::error::${l##*/App/}"; done
+          tail -30 build.log
+          exit 1
       - name: Pack
         run: |
           mkdir Payload
           cp -R out/Build/Products/Release-iphoneos/MHCricket.app Payload/
           zip -qry MHCricket.ipa Payload
-      - uses: actions/upload-artifact@v4
+          ls -la MHCricket.ipa Payload/MHCricket.app
+      - uses: actions/upload-artifact@v5
         with:
           name: MHCricket-iPhone-${{ matrix.os }}
           path: MHCricket.ipa
