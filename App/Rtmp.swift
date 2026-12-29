@@ -170,7 +170,7 @@ final class Rtmp {
         raw(Data([3]) + c1)
         if try take(1, 15)[0] != 3 { throw LiveError("The server does not speak RTMP") }
         let s1 = try take(1536, 15)
-        raw(s1)
+        raw(Data(s1))
         _ = try take(1536, 15)
         got = 3073
         var size = Data(); size.be32(4096)
