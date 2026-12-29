@@ -34,6 +34,8 @@ jobs:
           cp -R out/Build/Products/Release-iphoneos/MHCricket.app Payload/
           zip -qry MHCricket.ipa Payload
           ls -la MHCricket.ipa Payload/MHCricket.app
+          otool -L Payload/MHCricket.app/MHCricket
+          if otool -L Payload/MHCricket.app/MHCricket | grep swiftWebKit | grep -v weak; then echo "::error::needs swiftWebKit"; exit 1; fi
       - uses: actions/upload-artifact@v5
         with:
           name: MHCricket-iPhone-${{ matrix.os }}
@@ -65,6 +67,7 @@ jobs:
           set +e
           mkdir -p /tmp/r && cd test && (python3 server.py > /tmp/r/server.txt 2>&1 &)
           U=$(xcrun simctl list devices available | grep -E "iPhone 1[56]" | head -1 | grep -oE "[0-9A-F-]{36}")
+          otool -L $GITHUB_WORKSPACE/out/Build/Products/Debug-iphonesimulator/MHCricket.app/MHCricket > /tmp/r/libs.txt
           xcrun simctl boot "$U"; xcrun simctl bootstatus "$U" -b | tail -1
           xcrun simctl install "$U" "$GITHUB_WORKSPACE/out/Build/Products/Debug-iphonesimulator/MHCricket.app"
           xcrun simctl privacy "$U" grant photos-add pk.mh.cricket.live; xcrun simctl privacy "$U" grant photos pk.mh.cricket.live

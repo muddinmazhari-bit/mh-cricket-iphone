@@ -10,7 +10,6 @@ settings:
     CURRENT_PROJECT_VERSION: "1"
     TARGETED_DEVICE_FAMILY: "1,2"
     ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
-    OTHER_LDFLAGS: "$(inherited) -L$(SDKROOT)/usr/lib/swift -weak-lswiftWebKit -Wl,-dead_strip_dylibs"
     ENABLE_DEBUG_DYLIB: "NO"
 targets:
   MHCricket:
