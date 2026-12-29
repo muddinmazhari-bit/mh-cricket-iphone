@@ -2,7 +2,7 @@ import UIKit
 import WebKit
 
 /// The website as an app. Everything about teams, matches and scoring lives there; Go live opens the camera of this app.
-final class HomeController: UIViewController, WKNavigationDelegate, WKUIDelegate {
+final class HomeController: UIViewController, WKNavigationDelegate, WKUIDelegate, WKScriptMessageHandler {
     private var web: WKWebView!
     private let offline = UIStackView()
     private var asked = false
@@ -27,6 +27,7 @@ final class HomeController: UIViewController, WKNavigationDelegate, WKUIDelegate
         web = HomeController.makeWeb()
         web.navigationDelegate = self
         web.uiDelegate = self
+        web.configuration.userContentController.add(self, name: "app")
         web.allowsBackForwardNavigationGestures = true
         web.translatesAutoresizingMaskIntoConstraints = false
         view.addSubview(web)
@@ -109,20 +110,23 @@ final class HomeController: UIViewController, WKNavigationDelegate, WKUIDelegate
     private func goLive() {
         guard !asked, presentedViewController == nil else { return }
         asked = true
-        web.callAsyncJavaScript("const r = await fetch('api/app.php', {cache: 'no-store'}); return await r.text();", arguments: [:], in: nil, in: .page) { [weak self] result in
-            guard let self = self else { return }
-            self.asked = false
-            var j: [String: Any] = [:]
-            if case .success(let v) = result, let s = v as? String, let d = s.data(using: .utf8) { j = (try? JSONSerialization.jsonObject(with: d) as? [String: Any]) ?? [:] }
-            guard let code = j["code"] as? String, !code.isEmpty else {
-                let a = UIAlertController(title: "Sign in first", message: nil, preferredStyle: .alert)
-                a.addAction(UIAlertAction(title: "OK", style: .default))
-                self.present(a, animated: true)
-                return
-            }
-            let l = LiveController(code: code, keys: j["keys"] as? [String: String] ?? [:])
-            l.modalPresentationStyle = .fullScreen
-            self.present(l, animated: true)
+        let js = "fetch('api/app.php',{cache:'no-store'}).then(function(r){return r.text()}).catch(function(){return '{}'}).then(function(t){window.webkit.messageHandlers.app.postMessage(t)});0"
+        web.evaluateJavaScript(js, completionHandler: nil)
+        DispatchQueue.main.asyncAfter(deadline: .now() + 12) { [weak self] in self?.asked = false }
+    }
+    func userContentController(_ controller: WKUserContentController, didReceive message: WKScriptMessage) {
+        guard asked, message.frameInfo.securityOrigin.host.contains("mhcricket") else { return }
+        asked = false
+        var j: [String: Any] = [:]
+        if let t = message.body as? String, let d = t.data(using: .utf8), let o = try? JSONSerialization.jsonObject(with: d) as? [String: Any] { j = o }
+        guard let code = j["code"] as? String, !code.isEmpty else {
+            let a = UIAlertController(title: "Sign in first", message: nil, preferredStyle: .alert)
+            a.addAction(UIAlertAction(title: "OK", style: .default))
+            present(a, animated: true)
+            return
         }
+        let l = LiveController(code: code, keys: j["keys"] as? [String: String] ?? [:])
+        l.modalPresentationStyle = .fullScreen
+        present(l, animated: true)
     }
 }
