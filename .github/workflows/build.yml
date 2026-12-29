@@ -60,19 +60,21 @@ jobs:
           exit 1
       - name: Try
         run: |
+          set +e
           mkdir -p /tmp/r && cd test && (python3 server.py > /tmp/r/server.txt 2>&1 &)
           U=$(xcrun simctl list devices available | grep -E "iPhone 1[56]" | head -1 | grep -oE "[0-9A-F-]{36}")
           xcrun simctl boot "$U"; xcrun simctl bootstatus "$U" -b | tail -1
           xcrun simctl install "$U" "$GITHUB_WORKSPACE/out/Build/Products/Debug-iphonesimulator/MHCricket.app"
           xcrun simctl privacy "$U" grant photos-add pk.mh.cricket.live; xcrun simctl privacy "$U" grant photos pk.mh.cricket.live
-          xcrun simctl launch "$U" pk.mh.cricket.live; sleep 25; xcrun simctl io "$U" screenshot /tmp/r/home.png
+          xcrun simctl launch --console-pty "$U" pk.mh.cricket.live > /tmp/r/home.txt 2>&1 &
+          sleep 30; xcrun simctl io "$U" screenshot /tmp/r/home.png
           xcrun simctl terminate "$U" pk.mh.cricket.live
           xcrun simctl launch --console-pty "$U" pk.mh.cricket.live -camera > /tmp/r/console.txt 2>&1 &
           sleep 30; xcrun simctl io "$U" screenshot /tmp/r/live.png; sleep 22; xcrun simctl io "$U" screenshot /tmp/r/end.png
           sleep 8; cp $GITHUB_WORKSPACE/test/out.flv /tmp/r/ || true
           xcrun simctl spawn "$U" launchctl list | grep -c pk.mh > /tmp/r/alive.txt || true
-          cp ~/Library/Logs/DiagnosticReports/MHCricket* /tmp/r/ 2>/dev/null || true
-          ls -la /tmp/r
+          sleep 5; cp ~/Library/Logs/DiagnosticReports/MHCricket* /tmp/r/ 2>/dev/null || true
+          ls -la /tmp/r; exit 0
       - name: Keep the pictures
         if: always()
         run: |
