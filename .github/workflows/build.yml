@@ -1,0 +1,26 @@
+name: iPhone app
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - run: brew install xcodegen
+      - run: xcodegen generate
+      - name: Build
+        run: |
+          set -o pipefail
+          xcodebuild -project MHCricket.xcodeproj -scheme MHCricket -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath out CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build | tee build.log | grep -E "error:|warning: unre|BUILD" || (grep -E "error:" build.log; exit 1)
+      - name: Pack
+        run: |
+          mkdir Payload
+          cp -R out/Build/Products/Release-iphoneos/MHCricket.app Payload/
+          zip -qry MHCricket.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MHCricket-iPhone
+          path: MHCricket.ipa
