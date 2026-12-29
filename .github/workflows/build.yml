@@ -5,7 +5,11 @@ on:
   workflow_dispatch:
 jobs:
   build:
-    runs-on: macos-15
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-26, macos-15, macos-14]
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
@@ -22,5 +26,5 @@ jobs:
           zip -qry MHCricket.ipa Payload
       - uses: actions/upload-artifact@v4
         with:
-          name: MHCricket-iPhone
+          name: MHCricket-iPhone-${{ matrix.os }}
           path: MHCricket.ipa
