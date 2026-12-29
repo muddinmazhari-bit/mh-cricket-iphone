@@ -25,7 +25,7 @@ jobs:
       - name: Build
         run: |
           xcodebuild -project MHCricket.xcodeproj -scheme MHCricket -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath out CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build > build.log 2>&1 && exit 0
-          grep -E "error:" build.log | sort -u | head -9 | while IFS= read -r l; do echo "::error::${l##*/App/}"; done
+          grep -E "error:|^ld: |ndefined symbol" build.log | sort -u | head -9 | while IFS= read -r l; do echo "::error::${l##*/App/}"; done
           tail -30 build.log
           exit 1
       - name: Pack
@@ -58,7 +58,7 @@ jobs:
       - name: Build
         run: |
           xcodebuild -project MHCricket.xcodeproj -scheme MHCricket -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath out ARCHS=x86_64 CODE_SIGNING_ALLOWED=NO build > build.log 2>&1 && exit 0
-          grep -E "error:" build.log | sort -u | head -9 | while IFS= read -r l; do echo "::error::${l##*/App/}"; done
+          grep -E "error:|^ld: |ndefined symbol" build.log | sort -u | head -9 | while IFS= read -r l; do echo "::error::${l##*/App/}"; done
           exit 1
       - name: Try
         run: |
