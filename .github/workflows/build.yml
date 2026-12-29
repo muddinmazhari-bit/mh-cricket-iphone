@@ -3,12 +3,14 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+permissions:
+  contents: write
 jobs:
   build:
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-26-intel, macos-15-intel]
+        os: [macos-15-intel]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
     steps:
@@ -35,3 +37,43 @@ jobs:
         with:
           name: MHCricket-iPhone-${{ matrix.os }}
           path: MHCricket.ipa
+      - name: Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view app >/dev/null 2>&1 || gh release create app --title "iPhone app" --notes "MHCricket.ipa, for Sideloadly"
+          gh release upload app MHCricket.ipa --clobber
+  try:
+    runs-on: macos-15-intel
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v5
+      - name: Project
+        run: |
+          curl -sSfL -o /tmp/x.zip https://github.com/yonaskolb/XcodeGen/releases/download/2.44.1/xcodegen.zip
+          unzip -q /tmp/x.zip -d /tmp/x
+          /tmp/x/xcodegen/bin/xcodegen generate
+      - name: Build
+        run: |
+          xcodebuild -project MHCricket.xcodeproj -scheme MHCricket -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath out ARCHS=x86_64 CODE_SIGNING_ALLOWED=NO build > build.log 2>&1 && exit 0
+          grep -E "error:" build.log | sort -u | head -9 | while IFS= read -r l; do echo "::error::${l##*/App/}"; done
+          exit 1
+      - name: Try
+        run: |
+          mkdir -p /tmp/r && cd test && (python3 server.py > /tmp/r/server.txt 2>&1 &)
+          U=$(xcrun simctl list devices available | grep -E "iPhone 1[56]" | head -1 | grep -oE "[0-9A-F-]{36}")
+          xcrun simctl boot "$U"; xcrun simctl bootstatus "$U" -b | tail -1
+          xcrun simctl install "$U" "$GITHUB_WORKSPACE/out/Build/Products/Debug-iphonesimulator/MHCricket.app"
+          xcrun simctl privacy "$U" grant photos-add pk.mh.cricket.live; xcrun simctl privacy "$U" grant photos pk.mh.cricket.live
+          xcrun simctl launch "$U" pk.mh.cricket.live; sleep 25; xcrun simctl io "$U" screenshot /tmp/r/home.png
+          xcrun simctl terminate "$U" pk.mh.cricket.live
+          xcrun simctl launch --console-pty "$U" pk.mh.cricket.live -camera > /tmp/r/console.txt 2>&1 &
+          sleep 30; xcrun simctl io "$U" screenshot /tmp/r/live.png; sleep 22; xcrun simctl io "$U" screenshot /tmp/r/end.png
+          sleep 8; cp $GITHUB_WORKSPACE/test/out.flv /tmp/r/ || true
+          xcrun simctl spawn "$U" launchctl list | grep -c pk.mh > /tmp/r/alive.txt || true
+          cp ~/Library/Logs/DiagnosticReports/MHCricket* /tmp/r/ 2>/dev/null || true
+          ls -la /tmp/r
+      - name: Keep the pictures
+        if: always()
+        run: |
+          cd /tmp/r && git init -q && git checkout -q -b try && git add -A && git -c user.name=ci -c user.email=ci@localhost commit -qm "Test" && git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" try

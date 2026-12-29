@@ -45,6 +45,14 @@ final class LiveController: UIViewController {
         stage.addSubview(graphics)
         graphics.load(URLRequest(url: URL(string: homeAddress + "/overlay.php?c=" + code)!))
 
+        #if targetEnvironment(simulator)
+        if code == "demo" {
+            graphics.load(URLRequest(url: URL(string: homeAddress + "/overlay.php?demo=1&clean=1&preview=1")!))
+            DispatchQueue.main.asyncAfter(deadline: .now() + 12) { self.studio.goLive(address: "rtmp://127.0.0.1:1935/live", key: "test"); self.record() }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 32) { self.record() }
+        }
+        #endif
+
         scoring = HomeController.makeWeb()
         view.addSubview(scoring)
         scoring.load(URLRequest(url: URL(string: homeAddress + "/panel.php?p=score&dock=1")!))

@@ -18,6 +18,9 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         guard let s = scene as? UIWindowScene else { return }
         let w = UIWindow(windowScene: s)
         w.rootViewController = HomeController()
+        #if targetEnvironment(simulator)
+        if ProcessInfo.processInfo.arguments.contains("-camera") { w.rootViewController = LiveController(code: "demo", keys: [:]) }
+        #endif
         w.overrideUserInterfaceStyle = .dark
         w.makeKeyAndVisible()
         window = w

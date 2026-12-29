@@ -34,6 +34,15 @@ final class Studio: NSObject, AVCaptureVideoDataOutputSampleBufferDelegate, AVCa
     // MARK: camera
 
     func prepare(_ done: @escaping (String?) -> Void) {
+        #if targetEnvironment(simulator)
+        TestFeed.shared.start(queue, picture: { self.picture($0) }, sound: { self.sound($0) })
+        done(nil)
+        return
+        #else
+        ask(done)
+        #endif
+    }
+    private func ask(_ done: @escaping (String?) -> Void) {
         AVCaptureDevice.requestAccess(for: .video) { cam in
             AVCaptureDevice.requestAccess(for: .audio) { mic in
                 self.queue.async {
