@@ -71,15 +71,18 @@ jobs:
           xcrun simctl boot "$U"; xcrun simctl bootstatus "$U" -b | tail -1
           xcrun simctl install "$U" "$GITHUB_WORKSPACE/out/Build/Products/Debug-iphonesimulator/MHCricket.app"
           xcrun simctl privacy "$U" grant photos-add pk.mh.cricket.live; xcrun simctl privacy "$U" grant photos pk.mh.cricket.live
-          xcrun simctl launch --console-pty "$U" pk.mh.cricket.live > /tmp/r/home.txt 2>&1 &
-          sleep 30; xcrun simctl io "$U" screenshot /tmp/r/home.png
-          xcrun simctl terminate "$U" pk.mh.cricket.live
+          xcrun simctl launch --console-pty "$U" pk.mh.cricket.live -ask > /tmp/r/home.txt 2>&1 &
+          sleep 45; xcrun simctl io "$U" screenshot /tmp/r/home.png
+          sleep 60; xcrun simctl io "$U" screenshot /tmp/r/ask.png
+          xcrun simctl terminate "$U" pk.mh.cricket.live; rm -f $GITHUB_WORKSPACE/test/out.flv
           xcrun simctl launch --console-pty "$U" pk.mh.cricket.live -camera > /tmp/r/console.txt 2>&1 &
           sleep 30; xcrun simctl io "$U" screenshot /tmp/r/live.png; sleep 22; xcrun simctl io "$U" screenshot /tmp/r/end.png
           sleep 8; cp $GITHUB_WORKSPACE/test/out.flv /tmp/r/ || true
           xcrun simctl spawn "$U" launchctl list | grep -c pk.mh > /tmp/r/alive.txt || true
           sleep 5; cp ~/Library/Logs/DiagnosticReports/MHCricket* /tmp/r/ 2>/dev/null || true
-          ls -la /tmp/r; exit 0
+          find ~/Library/Developer/CoreSimulator/Devices/$U/data/Media/DCIM -type f -size +1k -exec ls -la {} \; > /tmp/r/dcim.txt 2>&1
+          V=$(find ~/Library/Developer/CoreSimulator/Devices/$U/data/Media/DCIM -iname '*.mp4' -o -iname '*.mov' | head -1); [ -n "$V" ] && cp "$V" /tmp/r/rec.mp4
+          xcrun simctl shutdown "$U"; ls -la /tmp/r; exit 0
       - name: Keep the pictures
         if: always()
         run: |

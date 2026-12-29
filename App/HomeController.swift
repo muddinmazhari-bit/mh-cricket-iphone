@@ -61,6 +61,13 @@ final class HomeController: UIViewController, WKNavigationDelegate, WKUIDelegate
         offline.isHidden = true
         web.isHidden = false
         web.load(URLRequest(url: URL(string: homeAddress + "/panel.php")!))
+        #if targetEnvironment(simulator)
+        if ProcessInfo.processInfo.arguments.contains("-ask") {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 40) { [weak self] in
+                self?.web.evaluateJavaScript("window.fetch=function(){return Promise.resolve({text:function(){return Promise.resolve('{\"code\":\"demo\"}')}})};location.href='panel.php?p=iphone';0", completionHandler: nil)
+            }
+        }
+        #endif
     }
 
     private func outside(_ u: URL) { UIApplication.shared.open(u, options: [:], completionHandler: nil) }
