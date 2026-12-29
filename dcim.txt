@@ -1,0 +1,8 @@
+-rw-rw-r--@ 1 runner  staff  2808983 May 12  2025 /Users/runner/Library/Developer/CoreSimulator/Devices/F745E27E-1E61-4B8F-AD2F-9FCBF8AE6D18/data/Media/DCIM/100APPLE/IMG_0006.HEIC
+-rw-rw-r--@ 1 runner  staff  1896240 May 12  2025 /Users/runner/Library/Developer/CoreSimulator/Devices/F745E27E-1E61-4B8F-AD2F-9FCBF8AE6D18/data/Media/DCIM/100APPLE/IMG_0001.JPG
+-rw-rw-r--@ 1 runner  staff  2505426 May 12  2025 /Users/runner/Library/Developer/CoreSimulator/Devices/F745E27E-1E61-4B8F-AD2F-9FCBF8AE6D18/data/Media/DCIM/100APPLE/IMG_0003.JPG
+-rw-r--r--@ 1 runner  staff  27394 Dec 29 21:12 /Users/runner/Library/Developer/CoreSimulator/Devices/F745E27E-1E61-4B8F-AD2F-9FCBF8AE6D18/data/Media/DCIM/100APPLE/IMG_0008.MP4
+-rw-rw-r--@ 1 runner  staff  2604768 May 12  2025 /Users/runner/Library/Developer/CoreSimulator/Devices/F745E27E-1E61-4B8F-AD2F-9FCBF8AE6D18/data/Media/DCIM/100APPLE/IMG_0002.JPG
+-rw-rw-r--@ 1 runner  staff  1852262 May 12  2025 /Users/runner/Library/Developer/CoreSimulator/Devices/F745E27E-1E61-4B8F-AD2F-9FCBF8AE6D18/data/Media/DCIM/100APPLE/IMG_0005.JPG
+-rw-rw-r--@ 1 runner  staff  1268382 May 12  2025 /Users/runner/Library/Developer/CoreSimulator/Devices/F745E27E-1E61-4B8F-AD2F-9FCBF8AE6D18/data/Media/DCIM/100APPLE/IMG_0004.JPG
+-rw-r--r--@ 1 runner  staff  825122 Dec 29 21:07 /Users/runner/Library/Developer/CoreSimulator/Devices/F745E27E-1E61-4B8F-AD2F-9FCBF8AE6D18/data/Media/DCIM/100APPLE/IMG_0007.MP4
